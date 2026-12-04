@@ -6,7 +6,7 @@ This fork generates Kirby thumbnails using the **libvips CLI only**, with bounde
 
 ## Requirements
 
-- Kirby 6 and PHP >= 8.3. For Kirby 4, use version 1.0.7 of this plugin.
+- Kirby 4 with PHP >= 8.1, or Kirby 6 with PHP >= 8.3. Use a PHP version supported by your Kirby release.
 - libvips >= 8.15, including `vips` and `vipsthumbnail` with the codecs you need.
 - GNU `timeout` on `PATH` and PHP's `exec()` enabled. FFI/php-vips is not used.
 
@@ -76,7 +76,7 @@ Installing this plugin also enables global `file.create:before` and `file.replac
 
 Server validation checks MIME and file size without decoding a bitmap or reading its dimensions. Oversized uploads are rejected with localized error messages, not resized; rejected replacements preserve the existing file. Existing originals are not changed.
 
-The Kirby 6 Panel shows a **10 MiB per image** notice in upload and replacement dialogs and flags oversized images immediately on selection/drop. It also wraps the central upload method to reject images over 10 MiB **before network transfer**, covering picker, drag/drop and replacement uploads. It checks file size only, without browser image decoding or format-support checks. Kirby's own file validation still applies. Server hooks remain authoritative for API uploads and other clients.
+The Kirby 4 and 6 Panels show a **10 MiB per image** notice in upload and replacement dialogs and flag oversized images immediately on selection/drop. Both reject images over 10 MiB **before network transfer**, covering picker, drag/drop and replacement uploads. The plugin checks file size only, without browser image decoding or format-support checks. Kirby's own file validation still applies. Server hooks remain authoritative for API uploads and other clients.
 
 Upload limits and bounded conversion concurrency reduce image-processing risk, but do not guarantee the application cannot exhaust host memory. Apache/PHP request concurrency is a separate operational concern.
 

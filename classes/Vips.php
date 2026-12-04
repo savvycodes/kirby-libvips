@@ -107,6 +107,8 @@ class Vips extends Darkroom
 			'smartcrop'  => false,
 			// strip all metadata from the thumbnail
 			'strip'      => true,
+			// Older Kirby 4 releases do not define a sharpen default.
+			'sharpen'    => false,
 			// number of threads vips may use
 			'threads'    => 1,
 			// bound AVIF encoder work without lowering the requested quality

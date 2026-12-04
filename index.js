@@ -1,5 +1,3 @@
-import { h } from "vue";
-
 (function () {
   const maxBytes = 10 * 1024 * 1024;
 
@@ -7,7 +5,7 @@ import { h } from "vue";
     const imageExtension = /\.(avif|bmp|gif|heic|heif|jpe?g|png|svg|tiff?|webp)$/i;
     if (!file.type.startsWith("image/") && !imageExtension.test(file.name)) return;
     if (file.size > maxBytes) {
-      throw new Error(window.panel.t("savvycodes.libvips.upload.tooLarge"));
+      throw new Error(window.panel.$t("savvycodes.libvips.upload.tooLarge"));
     }
   }
 
@@ -15,21 +13,38 @@ import { h } from "vue";
     use: [function (app) {
       for (const name of ["k-upload-dialog", "k-upload-replace-dialog"]) {
         const original = app.component(name);
-        app.component(name, {
-          ...original,
-          render(...args) {
-            const dialog = original.render.apply(this, args);
-            const slots = dialog.children;
-            return h(dialog.type, dialog.props, {
-              ...slots,
-              default: () => [
-                h("p", { class: "k-libvips-upload-notice", role: "note" },
+        if (typeof original.extend === "function") {
+          // Kirby 4 uses Vue 2, which exposes the render helper as an argument.
+          app.component(name, original.extend({
+            render(h) {
+              const dialog = original.options.render.call(this, h);
+              const content = dialog.componentOptions || dialog;
+              content.children = [
+                h("p", { class: "k-libvips-upload-notice", attrs: { role: "note" } },
                   this.$t("savvycodes.libvips.upload.notice")),
-                ...slots.default(),
-              ],
-            });
-          }
-        });
+                ...(content.children || [])
+              ];
+              return dialog;
+            }
+          }));
+        } else {
+          // Kirby 6 uses Vue 3. Wrap the inner dialog to extend its default slot.
+          app.component(name, {
+            ...original,
+            components: {
+              ...original.components,
+              "k-dialog": {
+                components: { NativeDialog: app.component("k-dialog") },
+                template: `
+                  <native-dialog>
+                    <p class="k-libvips-upload-notice" role="note">{{ $t("savvycodes.libvips.upload.notice") }}</p>
+                    <slot />
+                  </native-dialog>
+                `
+              }
+            }
+          });
+        }
       }
     }],
     created: function (app) {
