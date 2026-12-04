@@ -1,3 +1,5 @@
+import { h } from "vue";
+
 (function () {
   const maxBytes = 10 * 1024 * 1024;
 
@@ -5,28 +7,29 @@
     const imageExtension = /\.(avif|bmp|gif|heic|heif|jpe?g|png|svg|tiff?|webp)$/i;
     if (!file.type.startsWith("image/") && !imageExtension.test(file.name)) return;
     if (file.size > maxBytes) {
-      throw new Error(window.panel.$t("savvycodes.libvips.upload.tooLarge"));
+      throw new Error(window.panel.t("savvycodes.libvips.upload.tooLarge"));
     }
   }
 
-  // Kirby 4 funnels picker, drag/drop and replacements through this method.
   panel.plugin("savvycodes/kirby-libvips", {
-    use: [function (Vue) {
-      // Render functions also work with Kirby's runtime-only Vue build.
+    use: [function (app) {
       for (const name of ["k-upload-dialog", "k-upload-replace-dialog"]) {
-        const Original = Vue.component(name);
-        Vue.component(name, Original.extend({
-          render(h) {
-            const dialog = Original.options.render.call(this, h);
-            const content = dialog.componentOptions || dialog;
-            content.children = [
-              h("p", { class: "k-libvips-upload-notice", attrs: { role: "note" } },
-                this.$t("savvycodes.libvips.upload.notice")),
-              ...(content.children || [])
-            ];
-            return dialog;
+        const original = app.component(name);
+        app.component(name, {
+          ...original,
+          render(...args) {
+            const dialog = original.render.apply(this, args);
+            const slots = dialog.children;
+            return h(dialog.type, dialog.props, {
+              ...slots,
+              default: () => [
+                h("p", { class: "k-libvips-upload-notice", role: "note" },
+                  this.$t("savvycodes.libvips.upload.notice")),
+                ...slots.default(),
+              ],
+            });
           }
-        }));
+        });
       }
     }],
     created: function (app) {
