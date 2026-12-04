@@ -9,24 +9,42 @@
     }
   }
 
-  // Kirby 4 funnels picker, drag/drop and replacements through this method.
   panel.plugin("savvycodes/kirby-libvips", {
-    use: [function (Vue) {
-      // Render functions also work with Kirby's runtime-only Vue build.
+    use: [function (app) {
       for (const name of ["k-upload-dialog", "k-upload-replace-dialog"]) {
-        const Original = Vue.component(name);
-        Vue.component(name, Original.extend({
-          render(h) {
-            const dialog = Original.options.render.call(this, h);
-            const content = dialog.componentOptions || dialog;
-            content.children = [
-              h("p", { class: "k-libvips-upload-notice", attrs: { role: "note" } },
-                this.$t("savvycodes.libvips.upload.notice")),
-              ...(content.children || [])
-            ];
-            return dialog;
-          }
-        }));
+        const original = app.component(name);
+        if (typeof original.extend === "function") {
+          // Kirby 4 uses Vue 2, which exposes the render helper as an argument.
+          app.component(name, original.extend({
+            render(h) {
+              const dialog = original.options.render.call(this, h);
+              const content = dialog.componentOptions || dialog;
+              content.children = [
+                h("p", { class: "k-libvips-upload-notice", attrs: { role: "note" } },
+                  this.$t("savvycodes.libvips.upload.notice")),
+                ...(content.children || [])
+              ];
+              return dialog;
+            }
+          }));
+        } else {
+          // Kirby 6 uses Vue 3. Wrap the inner dialog to extend its default slot.
+          app.component(name, {
+            ...original,
+            components: {
+              ...original.components,
+              "k-dialog": {
+                components: { NativeDialog: app.component("k-dialog") },
+                template: `
+                  <native-dialog>
+                    <p class="k-libvips-upload-notice" role="note">{{ $t("savvycodes.libvips.upload.notice") }}</p>
+                    <slot />
+                  </native-dialog>
+                `
+              }
+            }
+          });
+        }
       }
     }],
     created: function (app) {
