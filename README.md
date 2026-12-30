@@ -67,6 +67,10 @@ Uncached requests copy the source into a private PHP temporary file **before wai
 
 Thumbnails are generated from that snapshot in hidden staging files next to the destination and published by atomic rename only after success. Failures clean up snapshots and staging/intermediate files rather than publishing an unprocessed original. Existing thumbnail URLs/cache and source originals are preserved; there is no cache reset or original migration. The plugin overrides Kirby's `thumb` component; do not combine it with another plugin that overrides the same component.
 
+## Animated images
+
+Animated GIFs and WebPs retain their animation, frame delays and loop count when saved as GIF or WebP. Resizing, effects and crops that trim only the left or right edges preserve animation. Animated thumbnails use center cropping instead of `smartcrop`. Crops that trim the top or bottom and other output formats use only the first frame.
+
 ## Image upload policy
 
 Installing this plugin also enables global `file.create:before` and `file.replace:before` hooks:
