@@ -14,7 +14,7 @@
       for (const name of ["k-upload-dialog", "k-upload-replace-dialog"]) {
         const original = app.component(name);
         if (typeof original.extend === "function") {
-          // Kirby 4 uses Vue 2, which exposes the render helper as an argument.
+          // Kirby 4 and 5 use Vue 2, which exposes the render helper as an argument.
           app.component(name, original.extend({
             render(h) {
               const dialog = original.options.render.call(this, h);
